@@ -71,3 +71,27 @@ console.table(
     }))
 );   
 
+const topEndpoints = Object.entries(endpointCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10);
+
+console.log("\nTop 10 endpoints:");
+
+for (const [endpoint, count] of topEndpoints) {
+    console.log(endpoint, "-", count, "requests");
+}
+
+console.log("\nUnusual periods:");
+
+for (const hour of Object.keys(hourlyErrors).sort()) {
+    const errors = hourlyErrors[hour];
+
+    if (errors.clientErrors >= 50) {
+        console.log(hour + ":00 - Unusually high number of 4xx errors:", errors.clientErrors);
+    }
+
+    if (errors.serverErrors >= 10) {
+        console.log(hour + ":00 - Unusually high number of 5xx errors:", errors.serverErrors);
+    }
+}
+
