@@ -14,6 +14,7 @@ let validRequests = 0;
 let invalidLines = 0;
 
 const hourlyErrors = {};
+const endpointCounts = {};
 
 for (let i = 0; i < 24; i++) {
     const hour = String(i).padStart(2, "0");
@@ -30,7 +31,7 @@ for (const line of lines) {
     const status = line.match(statusPattern);
     const responseTime = line.match(responseTimePattern);
 
-    if (!time || !request || !status || !responseTime) {
+    if (!time || !request || !status || !responseTime || Number(time[1]) > 23){
         invalidLines++;
         continue;
     }
@@ -39,6 +40,14 @@ for (const line of lines) {
 
     const hour = time[1];
     const statusCode = Number(status[1]);
+    const endpoint = request[2].split("?")[0];
+    const normalizedEndpoint = endpoint.replace(/\/\d+(?=\/|$)/g, "/:id");
+
+    if (!endpointCounts[normalizedEndpoint]) {
+    endpointCounts[normalizedEndpoint] = 0;
+}
+
+endpointCounts[normalizedEndpoint]++;
 
     if (statusCode >= 400 && statusCode < 500) {
         hourlyErrors[hour].clientErrors++;
@@ -48,6 +57,7 @@ for (const line of lines) {
         hourlyErrors[hour].serverErrors++;
     }
 }
+
 
 console.log("Total lines:", lines.length);
 console.log("Total requests:", validRequests);
